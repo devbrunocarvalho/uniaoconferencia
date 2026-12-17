@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2A5E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Conferência">
+<title>Conferência de entrada | União Estrutura e Escoramento</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --navy:#0A2A5E; --navy-d:#061B40; --ink:#12161C; --muted:#566070; --line:#C3CBD6;
+  --bg:#FFFFFF; --soft:#F2F5F9; --ok:#1B7F3B; --ok-bg:#E5F4EA;
+  --warn:#9A4A06; --warn-bg:#FFF1DC; --warn-line:#E8A33D;
+  --g0:#1B7F3B; --g1:#D4A000; --g2:#E07B10; --g3:#B5440B;
+  --g0-bg:#E5F4EA; --g1-bg:#FFF7D1; --g2-bg:#FFEBD6; --g3-bg:#FBE1D3;
+  --r:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #2F6FDE;outline-offset:2px}
+
+/* Cabeçalho */
+.brand{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+.brand .t{flex:1;min-width:0}
+.brand .emp{font-size:13px;font-weight:600;opacity:.85;letter-spacing:.01em}
+.brand h1{margin:0;font-size:18px;line-height:1.2;font-weight:800}
+.reset{background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:12px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.steps li{list-style:none;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.2}
+.steps li::before{content:"";display:block;height:6px;border-radius:3px;background:#D5DBE4;margin-bottom:6px}
+.steps li.done{color:var(--ok)} .steps li.done::before{background:var(--ok)}
+.steps li.on{color:var(--navy);font-weight:800} .steps li.on::before{background:var(--navy)}
+.steps{margin:0}
+
+main{max-width:760px;margin:0 auto;padding:16px 16px 28px}
+body[data-step="3"] main{padding-bottom:112px;max-width:980px}
+.tela{display:none} .tela.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 6px;font-weight:800;color:var(--navy)}
+.sub{margin:0 0 18px;color:var(--muted)}
+
+/* Campos */
+.campo{margin-bottom:16px}
+.campo label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.campo .op{font-weight:500;color:var(--muted)}
+.campo input,.campo textarea{width:100%;min-height:58px;padding:12px 14px;border:2px solid #8E99A8;border-radius:var(--r);background:#fff;font-size:18px}
+.campo textarea{min-height:112px;resize:vertical}
+.campo input:focus,.campo textarea:focus{border-color:var(--navy);outline:3px solid rgba(10,42,94,.18);outline-offset:0}
+.campo input[aria-invalid="true"]{border-color:var(--warn);background:var(--warn-bg)}
+.up{text-transform:uppercase}
+.err{display:none;margin-top:6px;color:var(--warn);font-weight:700;font-size:14px}
+.campo input[aria-invalid="true"]~.err{display:block}
+
+/* Botões */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:12px 16px;border-radius:var(--r);border:2px solid var(--navy);background:var(--navy);color:#fff;font-size:17px;font-weight:800;letter-spacing:.01em;cursor:pointer;text-align:center;line-height:1.2}
+.btn:active{background:var(--navy-d)}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.sec:active{background:var(--soft)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+.btn.ok:active{background:#14642D}
+.acoes{display:grid;gap:12px;margin-top:22px}
+
+/* Lista */
+.tools{position:sticky;top:0;z-index:20;background:#fff;margin:-16px -16px 12px;padding:10px 16px;border-bottom:1px solid var(--line);box-shadow:0 2px 0 rgba(10,42,94,.06)}
+.tools .lin{display:flex;gap:8px}
+.tools input[type=search]{flex:1;min-width:0;min-height:52px;padding:8px 14px;border:2px solid #8E99A8;border-radius:var(--r);font-size:17px;background:#fff}
+.tools input[type=search]:focus{border-color:var(--navy);outline:3px solid rgba(10,42,94,.18);outline-offset:0}
+.chip{min-height:52px;padding:0 14px;border-radius:var(--r);border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:14px;cursor:pointer;line-height:1.15;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff}
+.cont{margin:8px 0 0;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.vazio{padding:28px 8px;text-align:center;color:var(--muted);font-weight:600}
+.lista{display:grid;gap:12px;grid-template-columns:1fr}
+.mat{content-visibility:auto;contain-intrinsic-size:auto 210px;border:2px solid var(--line);border-left-width:8px;border-radius:var(--r);padding:12px;background:#fff}
+.mat.cheio{border-color:var(--ok);background:#FAFEFB}
+.mat .nome{margin:0 0 10px;font-size:16.5px;line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+.mat .nome .desc{font-weight:700;color:var(--warn);font-size:14px;white-space:nowrap}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px}
+.q .ql{display:block;font-size:13.5px;font-weight:800;margin-bottom:4px;padding-left:8px;border-left:5px solid var(--c);line-height:1.1}
+.qc{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;border:2px solid var(--c);border-radius:var(--r);overflow:hidden;background:#fff}
+.qc .b{border:0;background:var(--cb);color:var(--ink);font-size:26px;font-weight:700;min-height:54px;cursor:pointer;padding:0;line-height:1}
+.qc .b:active{filter:brightness(.88)}
+.qc .qty{width:100%;min-width:0;border:0;border-left:2px solid var(--c);border-right:2px solid var(--c);text-align:center;font-size:22px;font-weight:800;min-height:54px;padding:0 2px;border-radius:0;background:#fff;-moz-appearance:textfield}
+.qc .qty::placeholder{color:#A4ADB9;font-weight:600}
+.qc .qty:focus{outline:none;background:var(--cb)}
+.q.v .qty{background:var(--cb)}
+.g0{--c:var(--g0);--cb:var(--g0-bg)} .g1{--c:var(--g1);--cb:var(--g1-bg)} .g2{--c:var(--g2);--cb:var(--g2-bg)} .g3{--c:var(--g3);--cb:var(--g3-bg)}
+.mat .tot{margin-top:10px;font-weight:700;color:var(--muted)}
+.mat .tot b{font-size:19px;color:var(--ink)}
+.mat.cheio .tot b{color:var(--ok)}
+
+/* Barra inferior */
+.bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:3px solid var(--navy);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+body[data-step="3"] .bar{display:block}
+.bar .in{max-width:980px;margin:0 auto}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:6px;text-align:center}
+.mini div{border-radius:6px;padding:2px 2px 1px;background:var(--soft);border-bottom:4px solid var(--c,#8E99A8);line-height:1.1}
+.mini small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.mini b{font-size:16px}
+.bar .btn{min-height:50px;font-size:16px}
+.bar .tp{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px;text-align:center}
+
+/* Revisão */
+.bloco{border:2px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:16px;background:#fff}
+.bloco h3{margin:0 0 10px;font-size:16px;color:var(--navy);font-weight:800}
+dl.dados{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+dl.dados dt{color:var(--muted);font-weight:600;font-size:14px}
+dl.dados dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.tw{overflow-x:auto;margin:0 -6px}
+table.tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+table.tb th{font-size:11.5px;text-align:center;padding:6px 2px;border-bottom:3px solid var(--navy);color:var(--navy)}
+table.tb th:first-child,table.tb td:first-child{text-align:left;width:34%;padding-left:6px}
+table.tb td{padding:8px 2px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top;font-weight:700}
+table.tb td:first-child{font-weight:700;overflow-wrap:anywhere;line-height:1.25;font-size:13px}
+table.tb td:last-child{background:var(--soft)}
+.zero{color:#9AA4B2;font-weight:500!important}
+.resumo{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.resumo div{border-radius:var(--r);background:var(--soft);padding:10px 12px;border-left:6px solid var(--c,var(--navy))}
+.resumo small{display:block;font-weight:700;color:var(--muted);font-size:13px}
+.resumo b{font-size:26px;line-height:1.15}
+.resumo .g{grid-column:1/-1;background:var(--navy);color:#fff;border-left-color:var(--ok)}
+.resumo .g small{color:#C9D6EE}
+.aviso{border:2px solid var(--warn-line);background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:12px 14px;font-weight:700;margin-bottom:14px}
+.okbox{border:2px solid var(--ok);background:var(--ok-bg);color:#10592A;border-radius:var(--r);padding:14px;margin-bottom:14px;font-weight:700}
+.okbox b{display:block;font-size:19px;margin-bottom:2px}
+pre.rel{white-space:pre-wrap;word-break:break-word;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:12px;border-radius:var(--r);margin:10px 0 0;max-height:360px;overflow:auto}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);padding:10px 0;min-height:44px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;padding:14px 16px;border-radius:var(--r);font-weight:700;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+body[data-step="3"] .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.foto{margin:0;border:2px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.foto img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}
+.foto figcaption{padding:8px;display:grid;gap:6px}
+.foto label{font-weight:700;font-size:13.5px}
+.foto .leg{width:100%;min-height:46px;padding:8px 10px;border:2px solid #8E99A8;border-radius:8px;font-size:16px}
+.foto .leg:focus{border-color:var(--navy);outline:3px solid rgba(10,42,94,.18);outline-offset:0}
+.foto .rm{min-height:44px;font-size:14px;padding:6px 8px}
+.fcont{margin:12px 0 0;font-weight:700;color:var(--muted)}
+.dica{margin:12px 0 0;color:var(--muted);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+noscript div{padding:20px;font-weight:700;color:var(--warn)}
+
+@media (min-width:600px){
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .lista{grid-template-columns:1fr 1fr}
+  main{padding:24px 20px 40px}
+  .tools{margin:-24px -20px 14px;padding:12px 20px}
+}
+@media (min-width:900px){
+  .qs{grid-template-columns:repeat(4,1fr)}
+  .lista{grid-template-columns:1fr}
+  .mat{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,2.7fr) 84px;gap:14px;align-items:center}
+  .qc{grid-template-columns:34px minmax(0,1fr) 34px}
+  .qc .b{font-size:22px}
+  .mat .nome{margin:0}
+  .mat .tot{margin:0;text-align:right}
+  table.tb{font-size:15px} table.tb th{font-size:13px} table.tb td:first-child{font-size:15px}
+}
+@media (max-width:359px){
+  .qc{grid-template-columns:40px minmax(0,1fr) 40px}
+  .qc .qty{font-size:19px}
+  .steps li{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body data-step="1">
+<noscript><div>Este sistema precisa de JavaScript ativado para funcionar.</div></noscript>
+
+<header>
+  <div class="brand">
+    <div class="t">
+      <div class="emp">União Estrutura e Escoramento</div>
+      <h1>Conferência de entrada</h1>
+    </div>
+    <button type="button" class="reset" id="btnNova">Reiniciar</button>
+  </div>
+  <ol class="steps" id="steps" aria-label="Progresso da conferência">
+    <li>Início</li><li>Entrada</li><li>Materiais</li><li>Fotos</li><li>Revisão</li>
+  </ol>
+</header>
+
+<main>
+
+<!-- 1. IDENTIFICAÇÃO -->
+<section class="tela on" id="t1" aria-labelledby="h1a">
+  <h2 id="h1a">Identificação do recebimento</h2>
+  <p class="sub">Preencha todos os campos para continuar.</p>
+  <form id="f1" novalidate autocomplete="off">
+    <div class="campo"><label for="conferente">Conferente (nome completo)</label>
+      <input id="conferente" name="conferente" type="text" autocomplete="off" autocapitalize="words" class="up" maxlength="80"><div class="err" id="e-conferente"></div></div>
+    <div class="campo"><label for="cpfConf">CPF do conferente</label>
+      <input id="cpfConf" name="cpfConf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"><div class="err" id="e-cpfConf"></div></div>
+    <div class="campo"><label for="motorista">Motorista (nome completo)</label>
+      <input id="motorista" name="motorista" type="text" autocomplete="off" autocapitalize="words" class="up" maxlength="80"><div class="err" id="e-motorista"></div></div>
+    <div class="campo"><label for="cpfMot">CPF do motorista</label>
+      <input id="cpfMot" name="cpfMot" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14"><div class="err" id="e-cpfMot"></div></div>
+    <div class="campo"><label for="placa">Placa do caminhão</label>
+      <input id="placa" name="placa" type="text" autocomplete="off" autocapitalize="characters" class="up" placeholder="ABC1D23 ou ABC1234" maxlength="7"><div class="err" id="e-placa"></div></div>
+    <div class="campo"><label for="modelo">Modelo do caminhão</label>
+      <input id="modelo" name="modelo" type="text" autocomplete="off" autocapitalize="words" class="up" maxlength="60"><div class="err" id="e-modelo"></div></div>
+    <div class="acoes"><button type="submit" class="btn">CONTINUAR PARA CONFERÊNCIA</button></div>
+  </form>
+</section>
+
+<!-- 2. DADOS DA ENTRADA -->
+<section class="tela" id="t2" aria-labelledby="h2a">
+  <h2 id="h2a">Dados da entrada</h2>
+  <p class="sub">Informe de onde vem o material.</p>
+  <form id="f2" novalidate autocomplete="off">
+    <div class="campo"><label for="origem">Obra / origem do material</label>
+      <input id="origem" name="origem" type="text" autocomplete="off" autocapitalize="words" class="up" maxlength="120"><div class="err" id="e-origem"></div></div>
+    <div class="campo"><label for="nf">Número da nota fiscal <span class="op">(opcional)</span></label>
+      <input id="nf" name="nf" type="text" inputmode="numeric" autocomplete="off" maxlength="20"><div class="err" id="e-nf"></div></div>
+    <div class="campo"><label for="obs">Observações gerais <span class="op">(opcional)</span></label>
+      <textarea id="obs" name="obs" maxlength="800" autocapitalize="sentences"></textarea></div>
+    <div class="acoes">
+      <button type="submit" class="btn">AVANÇAR PARA A LISTA DE MATERIAIS</button>
+      <button type="button" class="btn sec" data-ir="1">VOLTAR</button>
+    </div>
+  </form>
+</section>
+
+<!-- 3. LISTA DE MATERIAIS -->
+<section class="tela" id="t3" aria-labelledby="h3a">
+  <div class="tools">
+    <div class="lin">
+      <input type="search" id="busca" placeholder="Buscar material" autocomplete="off" autocapitalize="none" aria-label="Buscar material pelo nome" enterkeyhint="search">
+      <button type="button" class="chip" id="soPreench" aria-pressed="false">Só preenchidos<br>(<span id="nPreench">0</span>)</button>
+    </div>
+    <div class="cont"><span id="mostrando"></span><span>Campo vazio = 0</span></div>
+  </div>
+  <h2 id="h3a" style="position:absolute;left:-9999px">Lista de materiais</h2>
+  <div class="lista" id="lista"></div>
+  <p class="vazio" id="semResultado" hidden>Nenhum material encontrado. Confira a busca ou toque no “x” do campo para limpar.</p>
+  <div class="acoes"><button type="button" class="btn sec" data-ir="2">VOLTAR</button></div>
+</section>
+
+<!-- 4. FOTOS -->
+<section class="tela" id="t4" aria-labelledby="h4a">
+  <h2 id="h4a">Fotos da conferência</h2>
+  <p class="sub">Opcional. Fotografe o caminhão, a carga e as peças com avaria. As fotos vão no PDF.</p>
+  <div class="duo">
+    <button type="button" class="btn" id="btnCam">TIRAR FOTO</button>
+    <button type="button" class="btn sec" id="btnGal">ESCOLHER DA GALERIA</button>
+  </div>
+  <input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="inGal" accept="image/*" multiple hidden>
+  <p class="fcont" id="fCont">0 de 20 fotos</p>
+  <p class="dica" id="fVazio">Nenhuma foto adicionada. Você pode continuar sem fotos.</p>
+  <div class="fgrid" id="fGrid"></div>
+  <div class="acoes">
+    <button type="button" class="btn" data-ir="5">CONTINUAR PARA REVISÃO</button>
+    <button type="button" class="btn sec" data-ir="3">VOLTAR</button>
+  </div>
+</section>
+
+<!-- 5. REVISÃO -->
+<section class="tela" id="t5" aria-labelledby="h5a">
+  <h2 id="h5a">Revisão da conferência</h2>
+  <p class="sub">Confira tudo antes de enviar.</p>
+  <div class="bloco"><h3>Identificação</h3><dl class="dados" id="rDados"></dl></div>
+  <div class="bloco"><h3>Materiais conferidos</h3>
+    <div class="tw"><table class="tb"><thead><tr><th>MATERIAL</th><th>BOA</th><th>GRAU 1</th><th>GRAU 2</th><th>GRAU 3</th><th>TOTAL</th></tr></thead><tbody id="rTab"></tbody></table></div>
+  </div>
+  <div class="bloco"><h3>Resumo geral</h3><div class="resumo" id="rResumo"></div></div>
+  <div class="acoes">
+    <button type="button" class="btn ok" id="btnEnviar">FINALIZAR E GERAR PDF</button>
+    <button type="button" class="btn sec" data-ir="3">VOLTAR E CORRIGIR</button>
+  </div>
+</section>
+
+<!-- 6. ENVIO -->
+<section class="tela" id="t6" aria-labelledby="h6a">
+  <h2 id="h6a">Conferência finalizada</h2>
+  <div id="fAvisos"></div>
+  <div class="acoes" style="margin-top:6px">
+    <button type="button" class="btn ok" id="btnShare" disabled>ENVIAR PDF PELO WHATSAPP</button>
+    <button type="button" class="btn" id="btnPdf" disabled>BAIXAR PDF</button>
+  </div>
+  <p class="dica" id="fDica"></p>
+  <details><summary>Outras opções de envio</summary>
+    <div class="acoes" style="margin-top:0">
+      <button type="button" class="btn sec" id="btnConversa" disabled>BAIXAR PDF E ABRIR CONVERSA DA NOTISTA</button>
+      <button type="button" class="btn sec" id="btnTexto" disabled>ENVIAR SÓ O TEXTO PELO WHATSAPP</button>
+      <button type="button" class="btn sec" id="btnCopiar">COPIAR TEXTO DO RELATÓRIO</button>
+    </div>
+    <pre class="rel" id="fMsg"></pre>
+  </details>
+  <div class="acoes">
+    <button type="button" class="btn sec" data-ir="5">VOLTAR E CORRIGIR</button>
+    <button type="button" class="btn sec" id="btnNova2">INICIAR NOVA CONFERÊNCIA</button>
+  </div>
+</section>
+
+</main>
+
+<!-- Barra fixa da lista -->
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="mini" id="mini">
+      <div class="g0"><small>BOA</small><b id="bB">0</b></div>
+      <div class="g1"><small>GRAU 1</small><b id="b1">0</b></div>
+      <div class="g2"><small>GRAU 2</small><b id="b2">0</b></div>
+      <div class="g3"><small>GRAU 3</small><b id="b3">0</b></div>
+      <div><small>TOTAL</small><b id="bT">0</b></div>
+    </div>
+    <button type="button" class="btn" id="btnRevisar"><span>CONTINUAR PARA FOTOS (<span id="bTipos">0</span> <span id="bTiposL">tipos</span>)</span></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — EDITE AQUI
+   ===================================================================== */
+// Número do WhatsApp da notista: DDI 55 + DDD + número, SOMENTE NÚMEROS.
+// Exemplo: "5511999998888".  >>> COLOQUE O NÚMERO ENTRE AS ASPAS <<<
+const WHATSAPP_NUMERO = "";
+
+// Acima deste tamanho (link já codificado) o relatório é copiado em vez de
+// ir direto no link, para não perder nenhum material.
+const LIMITE_URL = 6000;
+
+/* =====================================================================
+   LISTA DE MATERIAIS (extraída do relatório "Relação de Equipamentos" do Sisloc)
+   Um nome por linha. Para incluir/remover material, edite as linhas abaixo.
+   A ordem alfabética é aplicada automaticamente.
+   ===================================================================== */
+const MATERIAIS = /*MATERIAIS_INICIO*/[
+  "ABRAÇADEIRA ARTICULADA (DESCONTINUADO)",
+  "ABRAÇADEIRA FIXA (DESCONTINUADO)",
+  "ABRAÇADEIRA LINHA DE VIDA (DESCONTINUADO)",
+  "ABRAÇADEIRA UNI - LINHA DE VIDA (TUBO 75MM)",
+  "ABRAÇADEIRA UNI - LINHA DE VIDA (TUBO 100MM)",
+  "ABRAÇADEIRA UNI ARTICULADA (TRAVAMENTO)",
+  "ABRAÇADEIRA UNI FIXA (TRAVAMENTO)",
+  "APARALIXO - BANDEIJA 1,50M (DESCONTINUADO)",
+  "APARALIXO - BANDEIJA 2,50M (DESCONTINUADO)",
+  "APRUMADOR DE PILAR (DESCONTINUADO)",
+  "APRUMADOR DE PILAR UNI",
+  "ARRUELA FORMA UNI",
+  "ARRUELA PARA FORMA (DESCONTINUADO)",
+  "BANDEJA UNI PRIMÁRIA - 2,50M",
+  "BANDEJA UNI SECUNDÁRIA - 1,50M",
+  "BARRA DE ANCORAGEM COM FLANGE 0,75M",
+  "BARRA DE ANCORAGEM COM FLANGE 75CM (DESCONTINUADO)",
+  "BARRA DE ANCORAGEM COM GANCHO - PAINEL (DESCONTINUADO)",
+  "BARRA DE LIGAÇÃO 1,02M (DESCONTINUADO)",
+  "BASE (DESCONTINUADO)",
+  "BASE 0,80M (DESCONTINUADO)",
+  "BASE DO QUADRO MECAN - 0,80M",
+  "BASE DUPLA (DESCONTINUADO)",
+  "BASE DUPLA 0,25 (DESCONTINUADO)",
+  "BASE DUPLA 0,80 (DESCONTINUADO)",
+  "BASE DUPLA UNI - 0,25M",
+  "BASE DUPLA UNI - 0,80M",
+  "BASE SIMPLES (DESCONTINUADO)",
+  "CANTO EXTERNO (CANTONEIRA)",
+  "CANTO EXTERNO (DESCONTINUADO)",
+  "CANTO EXTERNO UNI 100CM (DESCONTINUADO)",
+  "CANTO INTERNO",
+  "CANTO INTERNO (DESCONTINUADO)",
+  "CANTONEIRA (DESCONTINUADO)",
+  "CANTONEIRA EXTERNA 1,00M (DESCONTINUADO)",
+  "CAVALETE DUPLO (DESCONTINUADO)",
+  "CAVALETE SIMPLES (DESCONTINUADO)",
+  "CHAVE BOCA 19 UNI",
+  "CHAVE CATRACA C/ CACHIMBO 19MM",
+  "CHAVE DE BOCA 19 UNI",
+  "CLIPS - PAINEL",
+  "COMPENSADO 30X100CM (DESCONTINUADO)",
+  "COMPENSADO 35X100CM (DESCONTINUADO)",
+  "COMPENSADO 75 X 150CM",
+  "COMPENSADO UNI 15X100CM (DESCONTINUADO)",
+  "COMPENSADO UNI 20X100CM (DESCONTINUADO)",
+  "COMPENSADO UNI 25X100CM (DESCONTINUADO)",
+  "COMPENSADO UNI 40X100CM (DESCONTINUADO)",
+  "COMPENSADO UNI 50X100CM (DESCONTINUADO)",
+  "COMPENSADO UNI 70X100CM (DESCONTINUADO)",
+  "COMPENSADO UNI 100X100CM (DESCONTINUADO)",
+  "CONECTOR (DESCONTINUADO)",
+  "CONECTOR MAIOR (DESCONTINUADO)",
+  "CONECTOR MENOR (DESCONTINUADO)",
+  "CONECTOR MT (DESCONTINUADO)",
+  "CONECTOR UNI",
+  "CONECTOR UNI \"MT\"",
+  "CRUZETA",
+  "DIAGONAL \"X\" 1.18M (DESCONTINUADO)",
+  "DIAGONAL \"X\" 1.42M (DESCONTINUADO)",
+  "DIAGONAL \"X\" 1.71M (DESCONTINUADO)",
+  "DIAGONAL \"X\" 2.19M (DESCONTINUADO)",
+  "DIAGONAL \"X\" 2.78M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL 0.93M X 1.13M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL 1,25MX1,45MX1,65M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1,75 X 1,95 (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL 1,85mX2,05mX2,25m (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL 1.17M X 1.37M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL 1.18M X 1.42M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1.28M X 1.48M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1.37M X 1.57M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1.65M X 1.85M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1.71M X 1.88M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1.85M X 2.05M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTAVEL 1.97M X 2.17M (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL 3 FUROS (DESCONTINUADO)",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,18M",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,18M X 1,42M (VERMELHA)",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,18M X 1,42M CANTONEIRA",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,25M X 1,45M X 1,65 (AMARELA)",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,42M",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,65M X 1,85M (AMARELA)",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,65M X 1,85M CANTONEIRA",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,71M",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,85M X 2,05M X 2,25M (AZUL)",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 1,88M",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI - 2,05M X 2,25M (AZUL)",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI \"MT\" - 1,70M X 1,90M",
+  "DIAGONAL \"X\" AJUSTÁVEL UNI \"MT\" - 2,05M X 2,25M",
+  "DIAGONAL \"X\"1.88M (DESCONTINUADO)",
+  "DIAGONAL AJUSTAVEL 2.29M X 2.32M (DESCONTINUADO)",
+  "DIAGONAL X 1.30M (DESCONTINUADO)",
+  "DIAGONAL\"X\" 2.67M (DESCONTINUADO)",
+  "DIAGONAL\"X\" AJUSTAVEL 2.05M X 2.25M (DESCONTINUADO)",
+  "DIAGONAL\"X\"2.00M (DESCONTINUADO)",
+  "ESCANTILHÃO (DESCONTINUADO)",
+  "ESCORA 2,80 - (AZUL)",
+  "ESCORA METÁLICA GALVANIZADA 2,00M A 3,20M (DESCONTINUADO)",
+  "ESCORA TIPO \"A\" - 1,70M A 3,10M (DESCONTINUADO)",
+  "ESCORA TIPO \"B\" 2,80M a 4,50M (DESCONTINUADO)",
+  "ESCORA UNI \"A\" - 1,70M A 3,10M (VERMELHA)",
+  "ESCORA UNI \"B\" - 2,10M A 3,15M (AMARELA)",
+  "ESCORA UNI \"C\" - 2,00M A 3,20M (GALVANIZADA)",
+  "ESCORA UNI \"D\" - 2,00M A 3,20 (PRETA)",
+  "ESCORA UNI \"D\" - 2,00m a 3,20m (DESCONTINUADO)",
+  "ESCORA UNI \"DK\" - 1,70M A 3,00M",
+  "ESCORA UNI \"E\" - 2,00 A 3,70 (CINZA)",
+  "ESCORA UNI \"F\" - 3,00 A 4,50 (AZUL)",
+  "ESCORA UNI SUPER - 3,50M A 6,00M",
+  "ESCORA UNI SUPER (DESCONTINUADO)",
+  "ESTRADO PARA FACHADEIRO (DESCONTINUADO)",
+  "FLAUTA C/ FORCADO UNI (QUADRO UNI FLAUTA)",
+  "FLAUTA COM FORCADO DUPLO (DESCONTINUADO)",
+  "FLAUTA COM FORCADO SIMPLES (DESCONTINUADO)",
+  "FORCADO AJUSTAVEL DUPLO (DESCONTINUADO)",
+  "FORCADO AJUSTAVEL DUPLO 15CM",
+  "FORCADO AJUSTAVEL DUPLO 19CM",
+  "FORCADO AJUSTAVEL HT20 (DESCONTINUADO)",
+  "FORCADO AJUSTAVEL SIMPLES (DESCONTINUADO)",
+  "FORCADO DUPLO (DESCONTINUADO)",
+  "FORCADO SIMPLES (DESCONTINUADO)",
+  "FORCADO UNI AJUSTÁVEL SIMPLES",
+  "FORCADO UNI BIDIRECIONAL - 0,35M",
+  "FORCADO UNI BIDIRECIONAL - 0,40M",
+  "FORCADO UNI BIDIRECIONAL \"HT20\" - 0,35M",
+  "FORCADO UNI DUPLO",
+  "FORCADO UNI SIMPLES (COPINHO)",
+  "FORMA 0,10X1,00M (DESCONTINUADO)",
+  "FORMA 0,15X1,00M (DESCONTINUADO)",
+  "FORMA 0,20X1,00M (DESCONTINUADO)",
+  "FORMA 0,25X1,00M (DESCONTINUADO)",
+  "FORMA 0,30X1,00M (DESCONTINUADO)",
+  "FORMA 0,40X1,00M (DESCONTINUADO)",
+  "FORMA 0,50X1,00 (DESCONTINUADO)",
+  "FORMA 0,70X1,00M (DESCONTINUADO)",
+  "FORMA 1,00X1,00 (DESCONTINUADO)",
+  "FORMA 1,00X1,25M (DESCONTINUADO)",
+  "FORMA UNI 0,10M X1,00M",
+  "FORMA UNI 0,15M X1,00M",
+  "FORMA UNI 0,20M X1,00M",
+  "FORMA UNI 0,25M X1,00M",
+  "FORMA UNI 0,30M X1,00M",
+  "FORMA UNI 0,40M X1,00M",
+  "FORMA UNI 0,50M X1,00M",
+  "FORMA UNI 0,70M X1,00M",
+  "FORMA UNI 1,00M X1,00M",
+  "FORMA UNI 1,25M X1,00M",
+  "FORMA UNI 1,70MX1,00M",
+  "GASTALHO PARA TRAVAMENTO (DESCONTINUADO)",
+  "GASTALHO UNI CHAPA \"L\"",
+  "GASTALHO UNI TRAVAMENTO",
+  "GRAMPO AJUSTÁVEL",
+  "GRAMPO DE ALINHAMENTO",
+  "GRAMPO ESQUADRO UNI 58CM",
+  "GRAMPO PAINEL UNI (DESCONTINUADO)",
+  "GUARDA CORPO MÃO FRANCESA ESCORAMENTO (DESCONTINUADO)",
+  "MÃO FRANCESA TORRE ESCORAMENTO (DESCONTINUADO)",
+  "MÃO FRANCESA UNI",
+  "PAINEL ( 1,55 X 0,47)M",
+  "PAINEL ( 1,70 X 0,57)M",
+  "PAINEL (1,10 X 0,37)M",
+  "PAINEL (1,10 X 0,40)M",
+  "PAINEL (1,10 X 0,43)M",
+  "PAINEL (1,10 X 0,47)M",
+  "PAINEL (1,10 X 0,50)M",
+  "PAINEL (1,10 X 0,54)M",
+  "PAINEL (1,10 X 0,60)M",
+  "PAINEL (1,10 X 0,62)M",
+  "PAINEL (1,50 X 0,75)",
+  "PAINEL (1,50 X 0,75)M",
+  "PAINEL (1,55 X 0,32)M",
+  "PAINEL (1,55 X 0,34)M",
+  "PAINEL (1,55 X 0,35)M",
+  "PAINEL (1,55 X 0,40)M",
+  "PAINEL (1,55 X 0,42)M",
+  "PAINEL (1,55 X 0,50)M",
+  "PAINEL (1,55 X 0,60)M",
+  "PAINEL (1,55 X 0,62)M",
+  "PAINEL (1,70 X 0,37)M",
+  "PAINEL (1,70 X 0,40)M",
+  "PAINEL (1,70 X 0,43)M",
+  "PAINEL (1,70 X 0,47)M",
+  "PAINEL (1,70 X 0,57)M",
+  "PAINEL (1,70 X 0,60)M",
+  "PAINEL (1,71 X 0,30)M",
+  "PAINEL (1,75 X 0,40)M",
+  "PAINEL (1,75 X 0,50)M",
+  "PAINEL (1,75 x 0,57)M",
+  "PAINEL (1,75 X 0,65)M",
+  "PAINEL (1,87 X 0,30)M",
+  "PAINEL (2,80 x 0,22)M",
+  "PAINEL (2,80 X 0,23)M",
+  "PAINEL (2,80 X 0,26)M",
+  "PAINEL (2,80 X 0,30)M",
+  "PAINEL (2,80 X 0,35)M",
+  "PAINEL (2,80 X 0,37)M",
+  "PAINEL (2,80 X 0,39)M",
+  "PAINEL (2,80 X 0,40)M",
+  "PAINEL (2,80 X 0,57)M",
+  "PAINEL CANTO (2,80 X 0,20)M",
+  "PAINEL METALICO UNI 15X100CM (DESCONTINUADO)",
+  "PAINEL METÁLICO UNI 20X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 25X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 30X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 35X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 40X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 50X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 70X100CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 75 X150CM (DESCONTINUADO)",
+  "PAINEL METALICO UNI 100X100CM (DESCONTINUADO)",
+  "PAINEL UNI 0,92 X0,30CM (DESCONTINUADO)",
+  "PAINEL(2,80 X 0,24)M",
+  "PAINEL(2,80 X 0,25)M",
+  "PAINL( 2,80 X 0,60)M",
+  "PARAFUSO FORMA UNI",
+  "PARAFUSO L (DESCONTINUADO)",
+  "PARAFUSO TRAVA FORMA (DESCONTINUADO)",
+  "PINO DA FLAUTA QUADRO UNI FLAUTA",
+  "PISO METALICO 1,50M",
+  "PORCA BORBOLETA (DESCONTINUADO)",
+  "PORCA BORBOLETA UNI",
+  "PORCA FORMA UNI",
+  "PORCA PARA FORMA (DESCONTINUADO)",
+  "PROLONGADOR DE ESCORA 0,50M (DESCONTINUADO)",
+  "PROLONGADOR DE ESCORA 1,00M (DESCONTINUADO)",
+  "PROLONGADOR DE ESCORA E QUADRO UNI - 0,50M",
+  "PROLONGADOR DE ESCORA E QUADRO UNI - 1,00M",
+  "QUADRO 1,0M X 0,80M (DESCONTINUADO)",
+  "QUADRO 1,50M X 0,80M (DESCONTINUADO)",
+  "QUADRO 2,00M(,80X0,80) (DESCONTINUADO)",
+  "QUADRO TIPO A(1.50M altura X 1.54M largura) (DESCONTINUADO)",
+  "QUADRO TIPO B(1.25m X 1.54m largura) (DESCONTINUADO)",
+  "QUADRO TIPO C (1.00M altura x 1.54m largura) (DESCONTINUADO)",
+  "QUADRO TIPO D(1.50m altura x 1.000m largura) (DESCONTINUADO)",
+  "QUADRO TIPO E (1.35m altura x1.00m largura) (DESCONTINUADO)",
+  "QUADRO TIPO F (1.00m altura x 1.00m largura) (DESCONTINUADO)",
+  "QUADRO TIPO G(1.25m altura x 1.00m largura )MT (DESCONTINUADO)",
+  "QUADRO TIPO H (1,50M X 1,00M) MT (DESCONTINUADO)",
+  "QUADRO TIPO I(2.00M ALTURA X 1.00M LARGURA) (DESCONTINUADO)",
+  "QUADRO TIPO J (1.00M ALTURA X 1.00 LARGURA) MT (DESCONTINUADO)",
+  "QUADRO TIPO L (1.30M ALTURA X 1.00M LARGURA) (DESCONTINUADO)",
+  "QUADRO TIPO M (1,25M ALTURA X 1,00M LARGURA) (DESCONTINUADO)",
+  "QUADRO UNI \"A\" (1,00M LARGURA X 1,00M ALTURA)",
+  "QUADRO UNI \"B\" (1,00M LARGURA X 1,50M ALTURA)",
+  "QUADRO UNI \"C\" (1,00M LARGURA X 2,00M ALTURA)",
+  "QUADRO UNI \"D\" (1,00M LARGURA X 1,25M ALTURA)",
+  "QUADRO UNI \"E\" (1,00M LARGURA X 1,30M ALTURA)",
+  "QUADRO UNI \"F\" (1,00M LARGURA X 1,35M ALTURA)",
+  "QUADRO UNI \"G\" (1,00M LARGURA X 1,54M ALTURA)",
+  "QUADRO UNI \"H\" (1,50M LARGURA X 1,54M ALTURA)",
+  "QUADRO UNI \"I\" (0,50M LARGURA X 1,00M ALTURA)",
+  "QUADRO UNI \"MS\" (1,00M LARGURA X 2,00M ALTURA)",
+  "QUADRO UNI \"MT\" (1,00M LARGURA X 1,00M ALTURA)",
+  "QUADRO UNI \"MT\" (1,00M LARGURA X 1,25M ALTURA)",
+  "QUADRO UNI \"MT\" (1,00M LARGURA X 1,50M ALTURA)",
+  "QUADRO UNI \"MT\" (1,00M LARGURA X 2,00M ALTURA)",
+  "QUADRO UNI FLAUTA (0,80M LARGURA X 1,00M ALTURA)",
+  "QUADRO UNI FLAUTA (0,80M LARGURA X 1,50M ALTURA)",
+  "QUADRO UNI FLAUTA (0,80M LARGURA X 2,00M ALTURA)",
+  "SAPATA AJUSTAVEL (DESCONTINUADO)",
+  "SAPATA ALONGADA 0,60CM (DESCONTINUADO)",
+  "SAPATA ALONGADA 0,70CM (DESCONTINUADO)",
+  "SAPATA FIXA (DESCONTINUADO)",
+  "SAPATA FIXA UNI - LINHA DE VIDA (TUBO 75MM)",
+  "SAPATA FIXA UNI - LINHA DE VIDA (TUBO 100MM)",
+  "SAPATA LINHA DE VIDA (DESCONTINUADO)",
+  "SAPATA UNI \"MT\" AJUSTÁVEL",
+  "SAPATA UNI AJUSTÁVEL - 0,35M",
+  "SAPATA UNI AJUSTÁVEL ALONGADA - 0,70M",
+  "SAPATA UNI FIXA",
+  "SAPATA UNI FIXA - QUADRO UNI FLAUTA 0,80",
+  "SUPORTE \"T\" FUNDO DE VIGA (DESCONTINUADO)",
+  "SUPORTE \"T\" UNI - FUNDO DE VIGA",
+  "SUPORTE GUARDA CORPO CAVALETE DUPLO (DESCONTINUADO)",
+  "TIRANTE 0,75M (DESCONTINUADO)",
+  "TIRANTE 1,00M (DESCONTINUADO)",
+  "TIRANTE 1,50M (DESCONTINUADO)",
+  "TIRANTE S/ CHAPA 0,75M",
+  "TIRANTE S/ CHAPA 1,50M",
+  "TIRANTE UNI C/ CHAPA 0,65M",
+  "TIRANTE UNI C/ CHAPA 0,75M",
+  "TIRANTE UNI C/ CHAPA 1,00M",
+  "TIRANTE UNI C/ CHAPA 1,50M",
+  "TIRANTE UNI S/ CHAPA 1,00M",
+  "TIRANTE UNI S/ CHAPA 1,50M",
+  "TIRANTE UNI S/ CHAPA 2,00M",
+  "TIRANTES DE 2,00M (DESCONTINUADO)",
+  "TRAVA (DESCONTINUADO)",
+  "TRAVA 0,80 (DESCONTINUADO)",
+  "TRAVA DA FLAUTA (DESCONTINUADO)",
+  "TRAVA DA FLAUTA QUADRO UNI FLAUTA",
+  "TRAVA DE CANTO",
+  "TRAVA DE FORMA (DESCONTINUADO)",
+  "TRAVA RETA",
+  "TUBO DE AMARRAÇÃO C/ 1,00M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 1,25M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 1,50M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 1,70M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,00M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,25M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,40M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,50M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,60M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,90M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 2,90M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 3,00M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 3,50M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/ 4,00M (DESCONTINUADO)",
+  "TUBO DE AMARRAÇÃO C/1,75M (DESCONTINUADO)",
+  "TUBO DE AMARRRAÇÃO C/2,70M (DESCONTINUADO)",
+  "TUBO DE LINHA DE VIDA 6,00M (DESCONTINUADO)",
+  "TUBO DE TRAVAMENTO UNI (0,25M)",
+  "TUBO DE TRAVAMENTO UNI (0,50M)",
+  "TUBO DE TRAVAMENTO UNI (0,75M)",
+  "TUBO DE TRAVAMENTO UNI (1,00M)",
+  "TUBO DE TRAVAMENTO UNI (1,25M)",
+  "TUBO DE TRAVAMENTO UNI (1,50M)",
+  "TUBO DE TRAVAMENTO UNI (1,75M)",
+  "TUBO DE TRAVAMENTO UNI (2,00M)",
+  "TUBO DE TRAVAMENTO UNI (2,50M)",
+  "TUBO DE TRAVAMENTO UNI (2,75M)",
+  "TUBO DE TRAVAMENTO UNI (3,00M)",
+  "TUBO DE TRAVAMENTO UNI (6,00M)",
+  "TUBO IND RED 42,2MM 6150MM",
+  "TUBO LINHA DE VIDA DE 6,00M (DESCONTINUADO)",
+  "TUBO LINHA DE VIDA DE 12M (DESCONTINUADO)",
+  "TUBO LINHA DE VIDA UNI (75MM)",
+  "TUBO LINHA DE VIDA UNI (100MM)",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 1,00M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 1,50M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 2,00M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 2,50M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 3,00M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 3,50M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 4,00M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 4,50M",
+  "VIGA \"VM3\" UNI (7,5CM X 7,5CM) VAZADA - 5,00M",
+  "VIGA VM2\" UNI (7,5CM X 5,0CM) VAZADA - 1,00M",
+  "VIGA VM2\" UNI (7,5CM X 5,0CM) VAZADA - 1,50M",
+  "VIGA VM2\" UNI (7,5CM X 5,0CM) VAZADA - 2,00M",
+  "VIGA VM3\" UNI (7,5CM X 5,0CM) VAZADA - 3,20M",
+  "VIGA VM3\" UNI (7,5CM X 7,5CM) C/ MADEIRA - 1,00M",
+  "VIGA VM3\" UNI (7,5CM X 7,5CM) C/ MADEIRA - 1,50M",
+  "VIGA VM3\" UNI (7,5CM X 7,5CM) C/ MADEIRA - 2,00M",
+  "VIGA VM3\" UNI (7,5CM X 7,5CM) C/ MADEIRA - 2,50M",
+  "VIGA VM3\" UNI (7,5CM X 7,5CM) C/ MADEIRA - 3,00M",
+  "VIGA VM3\" UNI (7,5CM X 7,5CM) C/ MADEIRA - 3,50M",
+  "VIGA VM3\" UNI C/ MADEIRA - 1,60M",
+  "VIGA VM3\" UNI C/ MADEIRA - 1,80M",
+  "VIGA VM3\" UNI(7,5CM X 7,5CM) C/ MADEIRA - 4,00M",
+  "VIGA VM3\" UNI(7,5CM X 7,5CM) C/ MADEIRA - 4,50M",
+  "VIGA VM3\" UNI(7,5CM X 7,5CM) C/ MADEIRA - 5,00M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 1,00M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 1,50M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 2,00M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 2,50M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 3,00M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 3,50M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 4,00M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 4,50M",
+  "VIGA VM5\" UNI (7,5CM X 12,7CM) C/ MADEIRA - 5,00M",
+  "VM K3 1,00M",
+  "VM K3 1,50M (DESCONTINUADO)",
+  "VM K5 1,50M (DESCONTINUADO)",
+  "VM K5 2,00M (DESCONTINUADO)",
+  "VM K5 2,50M (DESCONTINUADO)",
+  "VM K5 3,00M (DESCONTINUADO)",
+  "VM K5 3,50M (DESCONTINUADO)",
+  "VM K5 4,00M (DESCONTINUADO)",
+  "VM K5 4,50M (DESCONTINUADO)",
+  "VM K5 6,00M (DESCONTINUADO)",
+  "VM2\" 1,00M COM MADEIRA (DESCONTINUADO)",
+  "VM2\" 1,00M VAZADA (DESCONTINUADO)",
+  "VM2\" 1,50M COM MADEIRA (DESCONTINUADO)",
+  "VM2\" 1,50M VAZADA (DESCONTINUADO)",
+  "VM2\" 2,00M COM MADEIRA (DESCONTINUADO)",
+  "VM2\" 2,00M VAZADA (DESCONTINUADO)",
+  "VM2\" 2,50M VAZADA (DESCONTINUADO)",
+  "VM2\" 3,00M VAZADA (DESCONTINUADO)",
+  "VM2\" 3,50M VAZADA (DESCONTINUADO)",
+  "VM3\" 0,80M VAZADA (DESCONTINUADO)",
+  "VM3\" 1,00M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 1,00M VAZADA (DESCONTINUADO)",
+  "VM3\" 1,20M VAZADA (DESCONTINUADO)",
+  "VM3\" 1,50M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 1,50M VAZADA (DESCONTINUADO)",
+  "VM3\" 1,60M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 1,80M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 2,00M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 2,00M VAZADA (DESCONTINUADO)",
+  "VM3\" 2,50M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 2,50M VAZADA (DESCONTINUADO)",
+  "VM3\" 3,00M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 3,00M VAZADA (DESCONTINUADO)",
+  "VM3\" 3,50M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 3,50M VAZADA (DESCONTINUADO)",
+  "VM3\" 4,00M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 4,00M VAZADA (DESCONTINUADO)",
+  "VM3\" 4,50M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 4,50M VAZADA (DESCONTINUADO)",
+  "VM3\" 5,00M COM MADEIRA (DESCONTINUADO)",
+  "VM3\" 5,00M VAZADA (DESCONTINUADO)",
+  "VM3\" 6,00M VAZADA (DESCONTINUADO)",
+  "VM5\" 3,50M - VAZADA (DESCONTINUADO)"
+]/*MATERIAIS_FIM*/;
+
+/* ===================================================================== */
+const STORAGE_KEY = "uee-conferencia-v2";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL = new Intl.Collator("pt-BR", {numeric:true});
+const NOMES = MATERIAIS.slice().sort(COL.compare);
+const _vistos = {};
+const IDS = NOMES.map(n => { _vistos[n] = (_vistos[n]||0) + 1; return _vistos[n] > 1 ? n + " #" + _vistos[n] : n; });
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[“”]/g,'"').replace(/,/g,".").replace(/\s+/g," ").trim();
+const NORM = NOMES.map(norm);
+const GR = [["BOA","g0"],["GRAU 1","g1"],["GRAU 2","g2"],["GRAU 3","g3"]];
+const MAXQ = 999999;
+
+/* ---------- Estado persistente ---------- */
+const blank = () => ({step:1,conferente:"",cpfConf:"",motorista:"",cpfMot:"",placa:"",modelo:"",origem:"",nf:"",obs:"",qtd:{},fotos:[],msg:"",longo:false,quando:""});
+let S = blank();
+let temSalvo = false;
+try { const r = localStorage.getItem(STORAGE_KEY); if (r) { S = Object.assign(blank(), JSON.parse(r)); temSalvo = true; } } catch(e){}
+let tSave;
+const saveNow = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e){} };
+const save = () => { clearTimeout(tSave); tSave = setTimeout(saveNow, 250); };
+addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+
+/* ---------- Máscaras e validações ---------- */
+function maskCpf(v){
+  v = v.replace(/\D/g,"").slice(0,11);
+  return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})\.(\d{3})(\d)/,"$1.$2.$3").replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,"$1.$2.$3-$4");
+}
+function cpfOk(s){
+  const d = s.replace(/\D/g,"");
+  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+  for (let t = 9; t < 11; t++){
+    let sum = 0;
+    for (let i = 0; i < t; i++) sum += Number(d[i]) * (t + 1 - i);
+    if (((sum * 10) % 11) % 10 !== Number(d[t])) return false;
+  }
+  return true;
+}
+// Aceita padrão antigo (ABC1234) e Mercosul (ABC1D23), forçando letra/número em cada posição
+function maskPlaca(v){
+  const raw = v.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  let o = "";
+  for (const c of raw){
+    const p = o.length, L = /[A-Z]/.test(c), D = /[0-9]/.test(c);
+    if ((p < 3 && L) || (p === 3 && D) || (p === 4 && (L || D)) || (p >= 5 && p < 7 && D)) o += c;
+  }
+  return o;
+}
+const placaOk = p => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(p);
+const fmtPlaca = p => /^[A-Z]{3}[0-9]{4}$/.test(p) ? p.slice(0,3) + "-" + p.slice(3) : p;
+const nomeOk = s => s.trim().split(/\s+/).filter(w => w.length >= 2).length >= 2;
+const U = s => (s || "").trim().replace(/\s+/g," ").toUpperCase();
+
+/* ---------- Totais ---------- */
+function somaItem(a){ return a[0]+a[1]+a[2]+a[3]; }
+function totais(){
+  const t = {b:0,g1:0,g2:0,g3:0,tot:0,tipos:0};
+  for (const id in S.qtd){ const a = S.qtd[id]; if (!a) continue; const s = somaItem(a); if (!s) continue;
+    t.b+=a[0]; t.g1+=a[1]; t.g2+=a[2]; t.g3+=a[3]; t.tot+=s; t.tipos++; }
+  return t;
+}
+
+/* ---------- Navegação ---------- */
+const TELAS = [1,2,3,4,5,6];
+function go(n, push=true){
+  S.step = n;
+  TELAS.forEach(i => $("#t"+i).classList.toggle("on", i === n));
+  document.body.dataset.step = n;
+  const lis = [...document.querySelectorAll("#steps li")];
+  lis.forEach((li,i) => { li.classList.toggle("on", i+1 === n); li.classList.toggle("done", i+1 < n || n === 6); li.removeAttribute("aria-current"); if (i+1===n) li.setAttribute("aria-current","step"); });
+  if (n === 3) abrirLista();
+  if (n === 4) renderFotos();
+  if (n === 5) renderRevisao();
+  if (n === 6) renderFinal();
+  $("#toast").hidden = true;
+  window.scrollTo(0,0);
+  if (push) history.pushState({step:n}, "");
+  save();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-ir]"); if (b) go(Number(b.dataset.ir)); });
+addEventListener("popstate", e => { const n = (e.state && e.state.step) || 1; go(n, false); });
+
+/* ---------- Toast ---------- */
+let tToast;
+function toast(msg, ms=3500){
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(tToast); tToast = setTimeout(() => t.hidden = true, ms);
+}
+
+/* ---------- Telas 1 e 2: campos ---------- */
+const CAMPOS = ["conferente","cpfConf","motorista","cpfMot","placa","modelo","origem","nf","obs"];
+const MASCARAS = { cpfConf: maskCpf, cpfMot: maskCpf, placa: maskPlaca, nf: v => v.replace(/\D/g,"").slice(0,20) };
+CAMPOS.forEach(k => {
+  const el = $("#"+k); el.value = S[k] || "";
+  el.addEventListener("input", () => {
+    if (MASCARAS[k]){ const m = MASCARAS[k](el.value); if (m !== el.value) el.value = m; }
+    S[k] = el.value; el.removeAttribute("aria-invalid"); save();
+  });
+});
+function erro(k, msg){
+  const el = $("#"+k), e = $("#e-"+k); if (!el || !e) return;
+  if (msg){ el.setAttribute("aria-invalid","true"); e.textContent = msg; } else { el.removeAttribute("aria-invalid"); e.textContent = ""; }
+}
+function validar1(){
+  const m = {};
+  if (!nomeOk(S.conferente)) m.conferente = "Informe o nome completo do conferente.";
+  if (!cpfOk(S.cpfConf)) m.cpfConf = "CPF inválido. Confira os 11 números.";
+  if (!nomeOk(S.motorista)) m.motorista = "Informe o nome completo do motorista.";
+  if (!cpfOk(S.cpfMot)) m.cpfMot = "CPF inválido. Confira os 11 números.";
+  if (!placaOk(S.placa)) m.placa = "Placa inválida. Use ABC1234 ou ABC1D23.";
+  if (U(S.modelo).length < 2) m.modelo = "Informe o modelo do caminhão.";
+  return m;
+}
+function validar2(){
+  const m = {};
+  if (U(S.origem).length < 2) m.origem = "Informe a obra ou origem do material.";
+  return m;
+}
+function mostrarErros(ordem, m){
+  ordem.forEach(k => erro(k, m[k]));
+  const primeiro = ordem.find(k => m[k]);
+  if (primeiro){ const el = $("#"+primeiro); el.scrollIntoView({block:"center", behavior:"smooth"}); el.focus({preventScroll:true}); toast("Corrija os campos destacados."); return true; }
+  return false;
+}
+const ORD1 = ["conferente","cpfConf","motorista","cpfMot","placa","modelo"], ORD2 = ["origem","nf"];
+$("#f1").addEventListener("submit", e => { e.preventDefault(); if (!mostrarErros(ORD1, validar1())) go(2); });
+$("#f2").addEventListener("submit", e => { e.preventDefault(); if (!mostrarErros(ORD2, validar2())) go(3); });
+
+/* ---------- Tela 3: lista ---------- */
+let listaPronta = false, soPreench = false;
+const lista = $("#lista");
+function nomeHtml(n){
+  const m = n.match(/^(.*?)\s*(\(DESCONTINUADO\))$/);
+  return m ? esc(m[1]) + ' <span class="desc">' + m[2] + '</span>' : esc(n);
+}
+function cardHtml(i){
+  const id = IDS[i], a = S.qtd[id] || [0,0,0,0], tot = somaItem(a);
+  const qs = GR.map(([rot,cls],k) =>
+    '<div class="q '+cls+(a[k]?' v':'')+'"><span class="ql">'+rot+'</span><div class="qc">' +
+    '<button type="button" class="b" data-act="dec" data-k="'+k+'" aria-label="Diminuir '+rot+'">&minus;</button>' +
+    '<input class="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="0" autocomplete="off" data-k="'+k+'" value="'+(a[k]||"")+'" aria-label="'+rot+' - '+esc(NOMES[i])+'">' +
+    '<button type="button" class="b" data-act="inc" data-k="'+k+'" aria-label="Aumentar '+rot+'">+</button></div></div>').join("");
+  return '<article class="mat'+(tot?' cheio':'')+'" data-i="'+i+'"><h3 class="nome">'+nomeHtml(NOMES[i])+'</h3><div class="qs">'+qs+'</div><div class="tot">Total: <b>'+tot+'</b> '+(tot===1?'peça':'peças')+'</div></article>';
+}
+function abrirLista(){
+  if (!listaPronta){
+    lista.innerHTML = NOMES.map((_,i) => cardHtml(i)).join("");
+    listaPronta = true;
+  }
+  aplicarFiltro(); atualizarBarra();
+}
+function recriarLista(){ listaPronta = false; lista.innerHTML = ""; }
+function cardEl(i){ return lista.children[i]; }
+function setQtd(i, k, n){
+  const id = IDS[i], a = (S.qtd[id] || [0,0,0,0]).slice();
+  a[k] = Math.max(0, Math.min(MAXQ, n|0));
+  if (somaItem(a) === 0) delete S.qtd[id]; else S.qtd[id] = a;
+  const c = cardEl(i), tot = somaItem(a);
+  c.classList.toggle("cheio", tot > 0);
+  c.querySelectorAll(".q")[k].classList.toggle("v", a[k] > 0);
+  c.querySelector(".tot").innerHTML = 'Total: <b>'+tot+'</b> '+(tot===1?'peça':'peças');
+  atualizarBarra(); save();
+}
+lista.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const c = b.closest(".mat"), i = Number(c.dataset.i), k = Number(b.dataset.k);
+  const inp = c.querySelectorAll(".qty")[k];
+  const atual = parseInt(inp.value || "0", 10) || 0;
+  const novo = b.dataset.act === "inc" ? Math.min(MAXQ, atual + 1) : Math.max(0, atual - 1);
+  inp.value = novo ? String(novo) : "";
+  setQtd(i, k, novo);
+});
+lista.addEventListener("input", e => {
+  const t = e.target; if (!t.classList.contains("qty")) return;
+  const limpo = t.value.replace(/\D/g,"").slice(0,6);
+  if (limpo !== t.value) t.value = limpo;
+  setQtd(Number(t.closest(".mat").dataset.i), Number(t.dataset.k), limpo === "" ? 0 : parseInt(limpo,10));
+});
+lista.addEventListener("focusin", e => { if (e.target.classList.contains("qty")) setTimeout(() => { try{ e.target.select(); }catch(_){} }, 0); });
+lista.addEventListener("focusout", e => { const t = e.target; if (t.classList.contains("qty")){ const n = parseInt(t.value || "0", 10) || 0; t.value = n ? String(n) : ""; } });
+
+function atualizarBarra(){
+  const t = totais();
+  $("#bB").textContent = t.b; $("#b1").textContent = t.g1; $("#b2").textContent = t.g2; $("#b3").textContent = t.g3;
+  $("#bT").textContent = t.tot; $("#bTipos").textContent = t.tipos; $("#bTiposL").textContent = t.tipos === 1 ? "tipo" : "tipos"; $("#nPreench").textContent = t.tipos;
+}
+let tBusca;
+$("#busca").addEventListener("input", () => { clearTimeout(tBusca); tBusca = setTimeout(aplicarFiltro, 80); });
+$("#soPreench").addEventListener("click", e => { soPreench = !soPreench; e.currentTarget.setAttribute("aria-pressed", soPreench); aplicarFiltro(); window.scrollTo(0,0); });
+function aplicarFiltro(){
+  if (!listaPronta) return;
+  const termos = norm($("#busca").value).split(" ").filter(Boolean);
+  let vis = 0;
+  for (let i = 0; i < NOMES.length; i++){
+    const c = cardEl(i);
+    const ok = (!soPreench || S.qtd[IDS[i]]) && termos.every(t => NORM[i].includes(t));
+    c.hidden = !ok; if (ok) vis++;
+  }
+  $("#mostrando").textContent = "Mostrando " + vis + " de " + NOMES.length;
+  $("#semResultado").hidden = vis > 0;
+}
+$("#btnRevisar").addEventListener("click", () => {
+  if (totais().tipos === 0){ toast("Preencha a quantidade de pelo menos um material para continuar."); return; }
+  go(4);
+});
+
+/* ---------- Mensagem do WhatsApp ---------- */
+const LN = "================================", TR = "--------------------------------";
+function agora(d){ return { data: d.toLocaleDateString("pt-BR"), hora: d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) }; }
+function linhasMateriais(){
+  const out = [];
+  for (let i = 0; i < NOMES.length; i++){ const a = S.qtd[IDS[i]]; if (a && somaItem(a) > 0) out.push([NOMES[i], a]); }
+  return out;
+}
+function montarMensagem(d){
+  const { data, hora } = agora(d), t = totais(), mats = linhasMateriais();
+  const L = [];
+  L.push(LN,"","UNIÃO ESTRUTURA E ESCORAMENTO","","CONFERÊNCIA DE ENTRADA DE MATERIAIS","","IDENTIFICAÇÃO DO RECEBIMENTO","",
+    "Conferente: "+U(S.conferente), "CPF do conferente: "+S.cpfConf, "",
+    "Motorista: "+U(S.motorista), "CPF do motorista: "+S.cpfMot, "",
+    "Placa do caminhão: "+fmtPlaca(S.placa), "Modelo do caminhão: "+U(S.modelo), "",
+    "Obra / Origem: "+U(S.origem), "Nota fiscal: "+(S.nf.trim() || "NÃO INFORMADA"), "",
+    "Data: "+data, "Horário: "+hora, "",
+    "OBSERVAÇÕES:", (S.obs.trim() || "NENHUMA"), "", LN, "", "MATERIAIS RECEBIDOS", "");
+  mats.forEach(([nome,a], idx) => {
+    L.push("MATERIAL: "+nome, "", "BOA: "+a[0], "GRAU 1: "+a[1], "GRAU 2: "+a[2], "GRAU 3: "+a[3], "", "TOTAL: "+somaItem(a)+(somaItem(a)===1?" PEÇA":" PEÇAS"), "");
+    if (idx < mats.length - 1) L.push(TR, "");
+  });
+  L.push(LN, "", "RESUMO GERAL", "", "Total BOA: "+t.b, "Total GRAU 1: "+t.g1, "Total GRAU 2: "+t.g2, "Total GRAU 3: "+t.g3, "",
+    "TOTAL GERAL: "+t.tot+" PEÇAS", "", LN, "", "FIM DA CONFERÊNCIA.");
+  return L.join("\n");
+}
+const numOk = () => /^55\d{10,11}$/.test(WHATSAPP_NUMERO);
+const waUrl = (msg, comTexto=true) => "https://wa.me/" + (numOk() ? WHATSAPP_NUMERO : "") + (comTexto ? "?text=" + encodeURIComponent(msg) : "");
+
+/* ---------- Tela 4: revisão ---------- */
+const nz = n => n ? n : '<span class="zero">0</span>';
+function renderRevisao(){
+  const { data, hora } = agora(new Date()), t = totais();
+  const dd = [["Conferente",U(S.conferente)],["CPF do conferente",S.cpfConf],["Motorista",U(S.motorista)],["CPF do motorista",S.cpfMot],
+    ["Placa",fmtPlaca(S.placa)],["Modelo",U(S.modelo)],["Obra / origem",U(S.origem)],["Nota fiscal",S.nf.trim()||"Não informada"],
+    ["Data e horário",data+" às "+hora],["Observações",S.obs.trim()||"Nenhuma"]];
+  $("#rDados").innerHTML = dd.map(([a,b]) => "<dt>"+a+"</dt><dd>"+esc(b)+"</dd>").join("");
+  $("#rTab").innerHTML = linhasMateriais().map(([n,a]) =>
+    "<tr><td>"+esc(n)+"</td><td>"+nz(a[0])+"</td><td>"+nz(a[1])+"</td><td>"+nz(a[2])+"</td><td>"+nz(a[3])+"</td><td>"+somaItem(a)+"</td></tr>").join("");
+  $("#rResumo").innerHTML =
+    '<div style="--c:var(--g0)"><small>Total de peças boas</small><b>'+t.b+'</b></div>' +
+    '<div style="--c:var(--g1)"><small>Total Grau 1</small><b>'+t.g1+'</b></div>' +
+    '<div style="--c:var(--g2)"><small>Total Grau 2</small><b>'+t.g2+'</b></div>' +
+    '<div style="--c:var(--g3)"><small>Total Grau 3</small><b>'+t.g3+'</b></div>' +
+    '<div class="g"><small>Total geral recebido</small><b>'+t.tot+' peças</b></div>' +
+    '<div class="g" style="background:var(--soft);color:var(--ink);border-left-color:var(--navy)"><small style="color:var(--muted)">Tipos diferentes de materiais recebidos</small><b>'+t.tipos+'</b></div>';
+}
+function validarTudo(){
+  if (Object.keys(validar1()).length) return {step:1, msg:"Há campos da identificação para corrigir."};
+  if (Object.keys(validar2()).length) return {step:2, msg:"Informe a obra ou origem do material."};
+  if (totais().tipos === 0) return {step:3, msg:"Preencha pelo menos um material."};
+  return null;
+}
+$("#btnEnviar").addEventListener("click", () => {
+  const v = validarTudo();
+  if (v){ go(v.step); mostrarErros(v.step===1?ORD1:ORD2, v.step===1?validar1():validar2()); toast(v.msg); return; }
+  S.quando = new Date().toISOString();
+  S.msg = montarMensagem(new Date(S.quando));
+  S.longo = waUrl(S.msg).length > LIMITE_URL;
+  go(6);
+});
+
+/* ---------- Tela 4: fotos ---------- */
+const MAX_FOTOS = 20, FOTO_PX = 1280, FOTO_Q = 0.72;
+const FOTOS = new Map();   // id -> {id, blob, w, h, url}
+let idb = null;
+function abrirDB(){
+  return new Promise(res => { try {
+    const r = indexedDB.open("uee-conferencia-fotos", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("f", {keyPath:"id"});
+    r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+  } catch(e){ res(null); } });
+}
+function dbReq(modo, fn){
+  return new Promise(res => { if (!idb) return res(null); try {
+    const tx = idb.transaction("f", modo), rq = fn(tx.objectStore("f"));
+    tx.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true); tx.onerror = tx.onabort = () => res(null);
+  } catch(e){ res(null); } });
+}
+const dbPut = r => dbReq("readwrite", s => s.put({id:r.id, blob:r.blob, w:r.w, h:r.h}));
+const dbDel = id => dbReq("readwrite", s => s.delete(id));
+const dbClear = () => dbReq("readwrite", s => s.clear());
+const dbAll = async () => (await dbReq("readonly", s => s.getAll())) || [];
+async function carregarFotos(){
+  idb = await abrirDB();
+  const todos = Array.isArray(await dbAll()) ? await dbAll() : [];
+  const mapa = new Map(todos.map(r => [r.id, r]));
+  S.fotos = (S.fotos || []).filter(f => mapa.has(f.id));
+  S.fotos.forEach(f => { const r = mapa.get(f.id); FOTOS.set(f.id, {id:r.id, blob:r.blob, w:r.w, h:r.h, url:URL.createObjectURL(r.blob)}); });
+  todos.filter(r => !FOTOS.has(r.id)).forEach(r => dbDel(r.id));
+}
+async function processarImagem(file){
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation:"from-image"}); }
+  catch(e){ bmp = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(file); }); }
+  const W = bmp.width || bmp.naturalWidth, H = bmp.height || bmp.naturalHeight;
+  if (!W || !H) throw new Error("imagem inválida");
+  const sc = Math.min(1, FOTO_PX / Math.max(W, H)), w = Math.max(1, Math.round(W*sc)), h = Math.max(1, Math.round(H*sc));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,w,h); x.drawImage(bmp, 0, 0, w, h);
+  if (bmp.close) bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", FOTO_Q));
+  if (!blob) throw new Error("falha ao comprimir");
+  return {blob, w, h};
+}
+async function adicionarFotos(lista){
+  let files = [...lista].filter(f => f && (f.type || "").startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test((f && f.name) || ""));
+  if (!files.length) return;
+  const livres = MAX_FOTOS - S.fotos.length;
+  if (livres <= 0){ toast("Limite de " + MAX_FOTOS + " fotos atingido."); return; }
+  if (files.length > livres){ files = files.slice(0, livres); toast("Só cabem mais " + livres + " fotos. As demais foram ignoradas.", 4000); }
+  let ok = 0, falhas = 0;
+  for (let n = 0; n < files.length; n++){
+    toast("Processando foto " + (n+1) + " de " + files.length + "...", 60000);
+    try {
+      const r = await processarImagem(files[n]);
+      const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      const rec = {id, blob:r.blob, w:r.w, h:r.h, url:URL.createObjectURL(r.blob)};
+      FOTOS.set(id, rec); S.fotos.push({id, leg:""}); await dbPut(rec); ok++;
+      renderFotos(); save();
+    } catch(e){ falhas++; }
+  }
+  toast(falhas ? (ok + " foto(s) adicionada(s). " + falhas + " não pôde(ram) ser lida(s).") : (ok + " foto(s) adicionada(s)."), 3500);
+}
+function renderFotos(){
+  $("#fGrid").innerHTML = S.fotos.map((f,i) => { const r = FOTOS.get(f.id); if (!r) return "";
+    return '<figure class="foto" data-id="'+f.id+'"><img src="'+r.url+'" alt="Foto '+(i+1)+'"><figcaption>' +
+      '<label for="leg'+i+'">Foto '+(i+1)+' <span class="op">(legenda opcional)</span></label>' +
+      '<input id="leg'+i+'" class="leg" type="text" maxlength="80" autocomplete="off" value="'+esc(f.leg || "")+'" placeholder="Ex.: avaria na escora">' +
+      '<button type="button" class="btn sec rm" data-rm="'+f.id+'">Remover foto</button></figcaption></figure>'; }).join("");
+  $("#fCont").textContent = S.fotos.length + " de " + MAX_FOTOS + " fotos";
+  $("#fVazio").hidden = S.fotos.length > 0;
+}
+$("#btnCam").addEventListener("click", () => $("#inCam").click());
+$("#btnGal").addEventListener("click", () => $("#inGal").click());
+["#inCam","#inGal"].forEach(s => $(s).addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; adicionarFotos(fs); }));
+$("#fGrid").addEventListener("input", e => {
+  if (!e.target.classList.contains("leg")) return;
+  const f = S.fotos.find(x => x.id === e.target.closest("figure").dataset.id); if (f){ f.leg = e.target.value; save(); }
+});
+$("#fGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  if (!confirm("Remover esta foto?")) return;
+  const id = b.dataset.rm, r = FOTOS.get(id); if (r) URL.revokeObjectURL(r.url);
+  FOTOS.delete(id); S.fotos = S.fotos.filter(f => f.id !== id); dbDel(id); renderFotos(); save();
+});
+
+/* ---------- Gerador de PDF (sem bibliotecas externas) ---------- */
+const WR=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500];
+const WB=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+
+const PW = 595.28, PH = 841.89, PM = 36;
+const C_NAVY = [10/255, 42/255, 94/255], C_INK = [.07,.09,.11], C_GRAY = [.34,.38,.44], C_WHITE = [1,1,1], C_SOFT = [.95,.96,.98], C_LINE = [.8,.83,.88];
+const C_GR = [[.106,.498,.231],[.831,.627,0],[.878,.482,.063],[.71,.267,.043]];
+const MAPA_WIN = {"–":"-","—":"-","“":'"',"”":'"',"‘":"'","’":"'","…":"...","•":"*","\u00A0":" ","−":"-"};
+function winStr(s){ let o = ""; for (const ch of String(s)){ if (MAPA_WIN[ch]) o += MAPA_WIN[ch]; else o += ch.codePointAt(0) < 256 ? ch : "?"; } return o; }
+const pdfEsc = s => winStr(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+const tw = (s, bold, size) => { const W = bold ? WB : WR; let w = 0; for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); w += c < 256 ? W[c] : 556; } return w * size / 1000; };
+function quebrar(s, maxW, bold, size){
+  const out = [];
+  for (const par of winStr(s).split(/\n/)){
+    let linha = "";
+    for (let pal of par.split(/ +/)){
+      if (!pal) continue;
+      while (tw(pal, bold, size) > maxW){
+        let k = 1; while (k < pal.length && tw(pal.slice(0, k+1), bold, size) <= maxW) k++;
+        if (linha){ out.push(linha); linha = ""; }
+        out.push(pal.slice(0, k)); pal = pal.slice(k);
+      }
+      const t = linha ? linha + " " + pal : pal;
+      if (tw(t, bold, size) <= maxW) linha = t; else { out.push(linha); linha = pal; }
+    }
+    out.push(linha);
+  }
+  return out.length ? out : [""];
+}
+const latin = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
+
+async function gerarPdf(d){
+  const t = totais(), mats = linhasMateriais(), { data, hora } = agora(d);
+  const fotos = [];
+  for (const f of S.fotos){ const r = FOTOS.get(f.id); if (r) fotos.push({ w:r.w, h:r.h, bytes:new Uint8Array(await r.blob.arrayBuffer()), leg:f.leg || "" }); }
+  const pages = []; let pg, y;
+  const n2 = n => String(Math.round(n * 100) / 100), rgb = c => c.map(n2).join(" "), Y = ty => PH - ty, cmd = s => pg.ops.push(s);
+  const rect = (x, ty, w, h, c) => cmd(rgb(c) + " rg " + n2(x) + " " + n2(Y(ty + h)) + " " + n2(w) + " " + n2(h) + " re f");
+  const linha = (x1, x2, ty, c, lw) => cmd(rgb(c) + " RG " + lw + " w " + n2(x1) + " " + n2(Y(ty)) + " m " + n2(x2) + " " + n2(Y(ty)) + " l S");
+  const texto = (s, x, ty, size, bold, c, al) => {
+    s = winStr(s); const xx = al === "r" ? x - tw(s, bold, size) : al === "c" ? x - tw(s, bold, size) / 2 : x;
+    cmd("BT " + rgb(c) + " rg /" + (bold ? "F2" : "F1") + " " + size + " Tf " + n2(xx) + " " + n2(Y(ty)) + " Td (" + pdfEsc(s) + ") Tj ET");
+  };
+  const LIM = PH - 50;
+  function novaPagina(){
+    pg = { ops: [], imgs: [] }; pages.push(pg);
+    if (pages.length === 1){
+      rect(0, 0, PW, 64, C_NAVY);
+      texto("UNIÃO ESTRUTURA E ESCORAMENTO", PM, 28, 15, true, C_WHITE);
+      texto("CONFERÊNCIA DE ENTRADA DE MATERIAIS", PM, 48, 10.5, false, [.85,.9,1]);
+      texto(data + "  " + hora, PW - PM, 28, 10.5, true, C_WHITE, "r");
+      y = 82;
+    } else {
+      rect(0, 0, PW, 30, C_NAVY);
+      texto("CONFERÊNCIA DE ENTRADA - PLACA " + fmtPlaca(S.placa) + " - " + data, PM, 20, 9.5, true, C_WHITE);
+      y = 48;
+    }
+  }
+  const garantir = h => { if (y + h > LIM) novaPagina(); };
+  function secao(titulo){ garantir(40); texto(titulo, PM, y + 10, 11, true, C_NAVY); linha(PM, PW - PM, y + 15, C_NAVY, 1.2); y += 26; }
+  const larg = PW - 2 * PM, colW = larg / 2 - 6, colX2 = PM + larg / 2 + 6;
+  function linhaCampos(itens){
+    const pre = itens.map(([rot, val, x, w]) => ({ rot, x, ls: quebrar(val || "-", w - 8, true, 10.5) }));
+    const h = Math.max(...pre.map(p => 14 + p.ls.length * 13 + 6));
+    garantir(h);
+    pre.forEach(p => { texto(p.rot, p.x, y + 8, 8, false, C_GRAY); p.ls.forEach((l, i) => texto(l, p.x, y + 21 + i * 13, 10.5, true, C_INK)); });
+    y += h;
+  }
+  novaPagina();
+  secao("IDENTIFICAÇÃO DO RECEBIMENTO");
+  linhaCampos([["Conferente", U(S.conferente), PM, colW], ["CPF do conferente", S.cpfConf, colX2, colW]]);
+  linhaCampos([["Motorista", U(S.motorista), PM, colW], ["CPF do motorista", S.cpfMot, colX2, colW]]);
+  linhaCampos([["Placa do caminhão", fmtPlaca(S.placa), PM, colW], ["Modelo do caminhão", U(S.modelo), colX2, colW]]);
+  linhaCampos([["Obra / origem", U(S.origem), PM, larg]]);
+  linhaCampos([["Nota fiscal", S.nf.trim() || "NÃO INFORMADA", PM, colW], ["Data e horário da conferência", data + " às " + hora, colX2, colW]]);
+  linhaCampos([["Observações", S.obs.trim() || "NENHUMA", PM, larg]]);
+  y += 6;
+
+  secao("MATERIAIS RECEBIDOS");
+  const cw = [46,46,46,46,56], mW = larg - cw.reduce((a, b) => a + b, 0);
+  const cabTab = () => {
+    rect(PM, y, larg, 20, C_NAVY); texto("MATERIAL", PM + 6, y + 13.5, 8.5, true, C_WHITE);
+    let x = PM + mW; ["BOA","GRAU 1","GRAU 2","GRAU 3","TOTAL"].forEach((h, i) => { texto(h, x + cw[i] / 2, y + 13.5, 8.5, true, C_WHITE, "c"); x += cw[i]; });
+    y += 20;
+  };
+  garantir(60); cabTab();
+  mats.forEach(([nome, a], idx) => {
+    const ls = quebrar(nome, mW - 12, true, 9.5), h = ls.length * 11.5 + 8;
+    if (y + h > LIM){ novaPagina(); cabTab(); }
+    if (idx % 2 === 0) rect(PM, y, larg, h, C_SOFT);
+    ls.forEach((l, i) => texto(l, PM + 6, y + 12 + i * 11.5, 9.5, true, C_INK));
+    let x = PM + mW; [...a, somaItem(a)].forEach((v, i) => { texto(String(v), x + cw[i] / 2, y + 12, 10, v > 0, v > 0 ? C_INK : [.6,.64,.7], "c"); x += cw[i]; });
+    linha(PM, PW - PM, y + h, C_LINE, .5); y += h;
+  });
+  y += 14;
+
+  secao("RESUMO GERAL");
+  garantir(90);
+  const bw = (larg - 4 * 8) / 5, cores = [...C_GR, C_NAVY], rot = ["BOA","GRAU 1","GRAU 2","GRAU 3","TOTAL GERAL"], vals = [t.b, t.g1, t.g2, t.g3, t.tot];
+  rot.forEach((r, i) => { const x = PM + i * (bw + 8); rect(x, y, bw, 48, C_SOFT); rect(x, y + 44, bw, 4, cores[i]);
+    texto(r, x + bw / 2, y + 14, 8, true, C_GRAY, "c"); texto(String(vals[i]), x + bw / 2, y + 35, 17, true, C_INK, "c"); });
+  y += 62;
+  texto("Tipos diferentes de materiais: " + t.tipos + "      Total geral: " + t.tot + " peças      Fotos anexadas: " + fotos.length, PM, y + 6, 10, true, C_INK);
+  y += 20;
+
+  if (fotos.length){
+    const gap = 14, cellW = (larg - gap) / 2; let topo = 0, cellH = 0;
+    fotos.forEach((f, i) => {
+      if (i % 4 === 0){
+        novaPagina(); texto("REGISTRO FOTOGRÁFICO", PM, y + 10, 11, true, C_NAVY); linha(PM, PW - PM, y + 15, C_NAVY, 1.2);
+        topo = y + 26; cellH = (LIM - topo - gap) / 2;
+      }
+      const k = i % 4, x = PM + (k % 2) * (cellW + gap), ty = topo + ((k / 2) | 0) * (cellH + gap), boxH = cellH - 36;
+      const sc = Math.min(cellW / f.w, boxH / f.h), w = f.w * sc, h = f.h * sc;
+      rect(x, ty, cellW, boxH, C_SOFT);
+      pg.imgs.push(i);
+      cmd("q " + n2(w) + " 0 0 " + n2(h) + " " + n2(x + (cellW - w) / 2) + " " + n2(Y(ty + (boxH - h) / 2 + h)) + " cm /Im" + (i + 1) + " Do Q");
+      texto("Foto " + (i + 1) + " de " + fotos.length, x, ty + boxH + 12, 8.5, true, C_NAVY);
+      quebrar(f.leg, cellW, false, 8.5).slice(0, 2).forEach((l, j) => { if (l) texto(l, x, ty + boxH + 23 + j * 10, 8.5, false, C_INK); });
+    });
+  }
+  pages.forEach((p, i) => { pg = p; linha(PM, PW - PM, PH - 38, [.75,.78,.83], .6);
+    texto("União Estrutura e Escoramento - Conferência de entrada", PM, PH - 26, 8, false, C_GRAY);
+    texto("Página " + (i + 1) + " de " + pages.length, PW - PM, PH - 26, 8, false, C_GRAY, "r"); });
+
+  // Montagem do arquivo PDF
+  const N = fotos.length, P = pages.length, partes = [], offs = []; let pos = 0;
+  const put = u => { partes.push(u); pos += u.length; }, ps = s => put(latin(s));
+  const obj = (n, corpo) => { offs[n] = pos; ps(n + " 0 obj\n" + corpo + "\nendobj\n"); };
+  const objStream = (n, dict, bytes) => { offs[n] = pos; ps(n + " 0 obj\n<< " + dict + " /Length " + bytes.length + " >>\nstream\n"); put(bytes); ps("\nendstream\nendobj\n"); };
+  put(new Uint8Array([37,80,68,70,45,49,46,52,10,37,0xE2,0xE3,0xCF,0xD3,10]));
+  const kids = pages.map((_, i) => (7 + N + 2 * i) + " 0 R").join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [" + kids + "] /Count " + P + " >>");
+  obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  obj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const z = n => String(n).padStart(2, "0");
+  obj(5, "<< /Title (" + pdfEsc("Conferência de entrada - " + fmtPlaca(S.placa) + " - " + data) + ") /Producer (Conferencia de entrada) /CreationDate (D:" + d.getFullYear() + z(d.getMonth()+1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + ") >>");
+  fotos.forEach((f, i) => objStream(6 + i, "/Type /XObject /Subtype /Image /Width " + f.w + " /Height " + f.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode", f.bytes));
+  pages.forEach((p, i) => {
+    const cn = 6 + N + 2 * i, pn = cn + 1;
+    objStream(cn, "", latin(p.ops.join("\n")));
+    const xo = p.imgs.map(k => "/Im" + (k + 1) + " " + (6 + k) + " 0 R").join(" ");
+    obj(pn, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>" + (xo ? " /XObject << " + xo + " >>" : "") + " >> /Contents " + cn + " 0 R >>");
+  });
+  const total = 6 + N + 2 * P, xref = pos;
+  ps("xref\n0 " + total + "\n0000000000 65535 f \n");
+  for (let n = 1; n < total; n++) ps(String(offs[n]).padStart(10, "0") + " 00000 n \n");
+  ps("trailer\n<< /Size " + total + " /Root 1 0 R /Info 5 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return { blob: new Blob(partes, { type: "application/pdf" }), paginas: P };
+}
+
+/* ---------- Tela 6: envio do PDF ---------- */
+let PDF = null;
+async function copiar(txt){
+  try { if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(txt); return true; } } catch(e){}
+  try {
+    const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly",""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    const ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+  } catch(e){ return false; }
+}
+const z2 = n => String(n).padStart(2, "0");
+function nomeArquivo(d){ return "Conferencia_" + (S.placa || "SEM-PLACA") + "_" + d.getFullYear() + "-" + z2(d.getMonth()+1) + "-" + z2(d.getDate()) + "_" + z2(d.getHours()) + z2(d.getMinutes()) + ".pdf"; }
+const textoCurto = () => "Conferência de entrada - " + U(S.origem).slice(0, 50) + " - Placa " + fmtPlaca(S.placa) + " - " + new Date(S.quando).toLocaleDateString("pt-BR");
+function podeCompartilhar(){ try { return !!(navigator.canShare && PDF && navigator.canShare({ files: [PDF.file] })); } catch(e){ return false; } }
+function baixar(){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(PDF.blob); a.download = PDF.nome; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+}
+function botoesFinal(on){ ["#btnShare","#btnPdf","#btnConversa","#btnTexto"].forEach(s => $(s).disabled = !on); }
+let geracao = 0;
+async function renderFinal(){
+  const minha = ++geracao;
+  $("#fMsg").textContent = S.msg || "";
+  botoesFinal(false); PDF = null;
+  $("#fAvisos").innerHTML = '<div class="aviso">Gerando o PDF com os dados e as fotos...</div>';
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const d = S.quando ? new Date(S.quando) : new Date(), r = await gerarPdf(d), nome = nomeArquivo(d);
+    if (minha !== geracao) return;
+    PDF = { blob: r.blob, nome, paginas: r.paginas, file: new File([r.blob], nome, { type: "application/pdf" }) };
+  } catch(e){
+    $("#fAvisos").innerHTML = '<div class="aviso">Não foi possível gerar o PDF. Volte, confira as fotos e tente de novo.</div>'; return;
+  }
+  const mb = PDF.blob.size / 1048576, tam = mb >= 1 ? mb.toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(PDF.blob.size / 1024)) + " KB";
+  let h = '<div class="okbox"><b>PDF pronto.</b>' + PDF.paginas + (PDF.paginas === 1 ? " página, " : " páginas, ") + S.fotos.length + (S.fotos.length === 1 ? " foto, " : " fotos, ") + tam + '.</div>';
+  if (!numOk()) h += '<div class="aviso">O número da notista ainda não foi configurado. Ao enviar, escolha o contato dela no WhatsApp.</div>';
+  $("#fAvisos").innerHTML = h;
+  const pode = podeCompartilhar();
+  $("#btnShare").textContent = pode ? "ENVIAR PDF PELO WHATSAPP" : "BAIXAR PDF E ABRIR O WHATSAPP";
+  $("#fDica").textContent = pode ? "O WhatsApp abre com o PDF anexado. Escolha o contato da notista e toque em enviar."
+    : "Este aparelho não anexa arquivo direto. O PDF será baixado e o WhatsApp abre na conversa da notista: toque no clipe, escolha Documentos e selecione o PDF.";
+  botoesFinal(true);
+}
+function baixarEAbrirConversa(){
+  baixar(); toast("PDF baixado. No WhatsApp, toque no clipe e anexe o arquivo.", 7000);
+  setTimeout(() => { location.href = waUrl(textoCurto() + ". PDF em anexo."); }, 1500);
+}
+$("#btnShare").addEventListener("click", async () => {
+  if (!PDF) return;
+  if (!podeCompartilhar()){ baixarEAbrirConversa(); return; }
+  try { await navigator.share({ files: [PDF.file], title: "Conferência de entrada", text: textoCurto() }); }
+  catch(e){ if (!e || e.name !== "AbortError") toast("Não foi possível abrir o compartilhamento. Use BAIXAR PDF.", 5000); }
+});
+$("#btnPdf").addEventListener("click", () => { if (PDF){ baixar(); toast("PDF baixado."); } });
+$("#btnConversa").addEventListener("click", () => { if (PDF) baixarEAbrirConversa(); });
+$("#btnTexto").addEventListener("click", async () => {
+  if (!S.msg) return;
+  if (S.longo){ const ok = await copiar(S.msg); toast(ok ? "Texto copiado. Cole na conversa." : "Não foi possível copiar. Abra o texto abaixo e copie.", 6000); setTimeout(() => { location.href = waUrl(S.msg, false); }, 1200); }
+  else location.href = waUrl(S.msg);
+});
+$("#btnCopiar").addEventListener("click", async () => { toast(await copiar(S.msg) ? "Texto copiado." : "Não foi possível copiar. Selecione o texto abaixo.", 3500); });
+
+/* ---------- Nova conferência ---------- */
+async function novaConferencia(){
+  const t = totais();
+  if ((t.tipos || S.conferente || S.motorista || S.fotos.length) && !confirm("Apagar todos os dados e fotos desta conferência e começar uma nova?")) return;
+  FOTOS.forEach(r => URL.revokeObjectURL(r.url)); FOTOS.clear(); await dbClear(); PDF = null; geracao++;
+  S = blank(); saveNow();
+  CAMPOS.forEach(k => { $("#"+k).value = ""; erro(k, ""); });
+  $("#busca").value = ""; soPreench = false; $("#soPreench").setAttribute("aria-pressed","false");
+  recriarLista(); atualizarBarra(); go(1);
+}
+$("#btnNova").addEventListener("click", novaConferencia);
+$("#btnNova2").addEventListener("click", novaConferencia);
+
+/* ---------- Início ---------- */
+(async function iniciar(){
+  await carregarFotos();
+  if (!Number.isInteger(S.step) || S.step < 1 || S.step > 6) S.step = 1;
+  if (S.step === 6 && !S.msg) S.step = 5;
+  history.replaceState({step:S.step}, "");
+  go(S.step, false);
+  atualizarBarra();
+  if (temSalvo && (totais().tipos || S.conferente)) setTimeout(() => toast("Conferência em andamento recuperada.", 3500), 300);
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    if (document.readyState === "complete") navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
